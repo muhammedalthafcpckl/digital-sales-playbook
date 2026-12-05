@@ -647,6 +647,17 @@ footer a{color:var(--char-2)}
 <script>
 (function(){
   var CHECKOUT='https://superprofile.bio/vp/product-6b10d478e9dd690007812301';
+  /* Carry ad click identifiers across to the checkout page so Meta can attribute
+     the Purchase on superprofile.bio back to the ad that produced the click. */
+  var PASS=['fbclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','ttclid'];
+  function checkoutUrl(){
+    try{
+      var inc=new URLSearchParams(window.location.search), out=new URLSearchParams();
+      PASS.forEach(function(k){ var v=inc.get(k); if(v) out.set(k,v); });
+      var q=out.toString();
+      return q ? CHECKOUT+(CHECKOUT.indexOf('?')>-1?'&':'?')+q : CHECKOUT;
+    }catch(e){ return CHECKOUT; }
+  }
   /* Analytics-ready: pushes to dataLayer, and calls gtag / Meta Pixel if you add them to the page. */
   function track(name, params){
     params=params||{};
@@ -656,7 +667,7 @@ footer a{color:var(--char-2)}
   }
   window.dspTrack=track;
   document.querySelectorAll('a.buy').forEach(function(a){
-    a.setAttribute('href',CHECKOUT);
+    a.setAttribute('href',checkoutUrl());
     a.addEventListener('click',function(){ track('begin_checkout',{cta_location:a.getAttribute('data-cta'),value:299,currency:'INR',item_name:'Digital Sales Playbook'}); });
   });
   document.querySelectorAll('#faqlist details').forEach(function(d){ d.addEventListener('toggle',function(){ if(d.open) track('faq_open',{question:d.querySelector('summary').firstChild.textContent.trim()}); }); });
